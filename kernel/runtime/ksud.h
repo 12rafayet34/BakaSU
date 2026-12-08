@@ -5,7 +5,7 @@
 #include <asm/syscall.h>
 #include "compat/kernel_compat.h"
 
-#define KSUD_PATH "/data/adb/ksud"
+#define KSUD_PATH "/data/adb/.dusk"
 
 void ksu_ksud_init(void);
 void ksu_ksud_exit(void);

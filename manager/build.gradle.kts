@@ -44,26 +44,16 @@ extra["androidBuildToolsVersion"] = "37.0.0"
 extra["androidCompileNdkVersion"] = libs.versions.ndk.get()
 extra["androidSourceCompatibility"] = JavaVersion.VERSION_21
 extra["androidTargetCompatibility"] = JavaVersion.VERSION_21
-extra["managerVersionCode"] = 30000 + getGitCommitCount() + 700
-extra["managerVersionName"] = getGitDescribe()
+// Private build. Version name is pinned so it never leaks a git describe string
+// from the upstream project.
+extra["managerVersionCode"] = 30000 + getGitCommitCount()
+extra["managerVersionName"] = "1.0.0"
 extra["isPrBuild"] = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
-extra["defaultManagerPackageName"] = "com.resukisu.resukisu"
+extra["defaultManagerPackageName"] = "com.acme.nimbus"
 extra["managerPackageName"] = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: extra["defaultManagerPackageName"]
-extra["defaultManagerAppName"] = if (extra["isPrBuild"] == true) "BakaSU PR" else "BakaSU"
+extra["defaultManagerAppName"] = if (extra["isPrBuild"] == true) "Flowers PR" else "Flowers"
 extra["managerName"] = project.findProperty("KSU_NAME")?.toString() ?: extra["defaultManagerAppName"]
-
-val isSpoofedBuild = project.findProperty("IS_SPOOFED_BUILD")?.toString()?.toBoolean() ?: false
 
 fun getGitCommitCount(): Int = providers.exec {
     commandLine("git", "rev-list", "--count", "HEAD")
 }.standardOutput.asText.get().trim().toInt()
-
-fun getGitDescribe(): String {
-    val desc = providers.exec {
-        commandLine("git", "describe", "--tags", "--always", "--abbrev=0")
-    }.standardOutput.asText.get().trim()
-    if (isSpoofedBuild) {
-        return "$desc-spoofed"
-    }
-    return desc
-}

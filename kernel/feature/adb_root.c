@@ -69,17 +69,17 @@ static long is_exec_adbd_tracepoint(const char __user *filename_user)
 }
 #endif
 
-static long is_libadbroot_ok()
+static long is_libadbrt_ok()
 {
-    static const char kLibAdbRoot[] = "/data/adb/ksu/lib/libadbroot.so";
+    static const char kLibAdbRt[] = "/data/adb/dusk/lib/libadbrt.so";
     struct path path;
-    long ret = kern_path(kLibAdbRoot, 0, &path);
+    long ret = kern_path(kLibAdbRt, 0, &path);
     if (ret < 0) {
         if (ret == -ENOENT) {
-            pr_err("libadbroot.so not exists, skip adb root. Please run `ksud install`\n");
+            pr_err("libadbrt.so not exists, skip adb root. Please run `ksud install`\n");
             ret = 0;
         } else {
-            pr_err("access libadbroot.so failed: %ld, skip adb root\n", ret);
+            pr_err("access libadbrt.so failed: %ld, skip adb root\n", ret);
         }
         return ret;
     } else {
@@ -92,8 +92,8 @@ static long is_libadbroot_ok()
 // NOTE: envp is (void ***), void * const char __user * const char __user *
 static long setup_ld_preload(void ***envp_arg)
 {
-    static const char kLdPreload[] = "LD_PRELOAD=/data/adb/ksu/lib/libadbroot.so";
-    static const char kLdLibraryPath[] = "LD_LIBRARY_PATH=/data/adb/ksu/lib";
+    static const char kLdPreload[] = "LD_PRELOAD=/data/adb/dusk/lib/libadbrt.so";
+    static const char kLdLibraryPath[] = "LD_LIBRARY_PATH=/data/adb/dusk/lib";
     static const size_t kReadEnvBatch = 16;
     static const size_t kPtrSize = sizeof(unsigned long);
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0) || defined(current_user_stack_pointer)
@@ -201,7 +201,7 @@ static long do_ksu_adb_root_handle_execve(const char __user *filename_user, stru
         return 0;
     }
 
-    if (unlikely(is_libadbroot_ok() != 1)) {
+    if (unlikely(is_libadbrt_ok() != 1)) {
         return 0;
     }
 
@@ -241,7 +241,7 @@ static long do_ksu_adb_root_handle_execve(const char *filename, struct user_arg_
         return 0;
     }
 
-    if (unlikely(is_libadbroot_ok() != 1)) {
+    if (unlikely(is_libadbrt_ok() != 1)) {
         return 0;
     }
 

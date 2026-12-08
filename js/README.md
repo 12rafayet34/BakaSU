@@ -243,7 +243,7 @@ exist and when permission is denied. Use multiple checks to disambiguate (e.g., 
 directory permissions if a file operation fails).
 
 ```javascript
-const file = io.File('/data/adb/modules');
+const file = io.File('/data/adb/pmods');
 
 if (file.exists()) {
     console.log(file.listFiles());
@@ -300,7 +300,7 @@ value before using the stream ID. Close streams when done to avoid resource leak
 
 ```javascript
 const reader = io.FileInputStream();
-const id = reader.open('/data/adb/ksu.log');
+const id = reader.open('/data/adb/dusk.log');
 
 if (!id) {
     console.error('Failed to open file');

@@ -19,7 +19,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BakaSU"
+rootProject.name = "flowers"
 include(":app")
 include(":baselineprofile")
 include(":lint-rules")

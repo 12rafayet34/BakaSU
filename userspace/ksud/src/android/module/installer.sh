@@ -75,7 +75,7 @@ print_title() {
 }
 
 check_sepolicy() {
-    /data/adb/ksud sepolicy check "$1"
+    /data/adb/.dusk sepolicy check "$1"
     return $?
 }
 
@@ -270,7 +270,7 @@ check_managed_features() {
     [ -z "$feature" ] && continue
 
     # Check feature status using ksud
-    local status=$(/data/adb/ksud feature check "$feature" 2>/dev/null)
+    local status=$(/data/adb/.dusk feature check "$feature" 2>/dev/null)
 
     case "$status" in
       "unsupported")
@@ -374,8 +374,8 @@ install_module() {
   unzip -o "$ZIPFILE" module.prop -d $TMPDIR >&2
   [ ! -f $TMPDIR/module.prop ] && abort "! Unable to extract zip file!"
 
-  local MODDIRNAME=modules
-  $BOOTMODE && MODDIRNAME=modules_update
+  local MODDIRNAME=pmods
+  $BOOTMODE && MODDIRNAME=pmods_update
   local MODULEROOT=$NVBASE/$MODDIRNAME
   MODID=`grep_prop id $TMPDIR/module.prop`
   MODNAME=`grep_prop name $TMPDIR/module.prop`
@@ -448,10 +448,10 @@ install_module() {
   handle_partition odm
 
   if $BOOTMODE; then
-    mktouch $NVBASE/modules/$MODID/update
-    rm -rf $NVBASE/modules/$MODID/remove 2>/dev/null
-    rm -rf $NVBASE/modules/$MODID/disable 2>/dev/null
-    cp -af $MODPATH/module.prop $NVBASE/modules/$MODID/module.prop
+    mktouch $NVBASE/pmods/$MODID/update
+    rm -rf $NVBASE/pmods/$MODID/remove 2>/dev/null
+    rm -rf $NVBASE/pmods/$MODID/disable 2>/dev/null
+    cp -af $MODPATH/module.prop $NVBASE/pmods/$MODID/module.prop
 
     # Tell ksud to apply the module right away
     if [ "$MODULE_HOT_INSTALL_REQUEST" = "true" ]; then

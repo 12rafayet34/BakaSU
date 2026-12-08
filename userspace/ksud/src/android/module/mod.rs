@@ -285,7 +285,7 @@ pub fn exec_script_with<T: AsRef<Path>>(
     info!("exec {}", path.as_ref().display());
 
     let is_module_script = path.as_ref().starts_with(defs::MODULE_DIR);
-    // Extract module_id from path if it matches /data/adb/modules/{id}/...
+    // Extract module_id from path if it matches /data/adb/pmods/{id}/...
     let module_id = if is_module_script {
         path.as_ref()
             .strip_prefix(defs::MODULE_DIR)
@@ -908,7 +908,7 @@ pub fn run_action(id: &str) -> Result<()> {
     validate_module_id(id)?;
     ksucalls::ensure_uapi_version_matched()?;
 
-    let action_script_path = format!("/data/adb/modules/{id}/action.sh");
+    let action_script_path = format!("/data/adb/pmods/{id}/action.sh");
 
     exec_script(&action_script_path, ScriptWait::Forever)
 }

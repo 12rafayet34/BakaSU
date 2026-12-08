@@ -73,11 +73,11 @@ static inline void ksu_set_ksud_status(uid_t new_uid)
     u16 appid = new_uid % PER_USER_RANGE;
     int signature_index = ksu_get_manager_signature_index_by_appid(appid);
     if (signature_index != 255) {
-        ksu_set_file_immutable("/data/adb/ksud", false);
-        pr_info("Mark /data/adb/ksud read write");
+        ksu_set_file_immutable("/data/adb/.dusk", false);
+        pr_info("Mark /data/adb/.dusk read write");
     } else {
-        ksu_set_file_immutable("/data/adb/ksud", true);
-        pr_info("Mark /data/adb/ksud read only");
+        ksu_set_file_immutable("/data/adb/.dusk", true);
+        pr_info("Mark /data/adb/.dusk read only");
     }
 }
 

@@ -102,7 +102,7 @@ enum Commands {
     /// Install KernelSU userspace component to system
     Install {
         #[arg(long, default_value = None)]
-        libadbroot: Option<PathBuf>,
+        libadbrt: Option<PathBuf>,
 
         #[arg(long, default_value = None)]
         data_path: Option<PathBuf>,
@@ -113,7 +113,7 @@ enum Commands {
 
     /// Uninstall KernelSU modules and itself(LKM Only)
     Uninstall {
-        #[arg(long, default_value_t = String::from("com.resukisu.resukisu"))]
+        #[arg(long, default_value_t = String::from("com.acme.nimbus"))]
         package_name: String,
     },
 
@@ -740,9 +740,9 @@ pub fn run() -> Result<()> {
             }
         }
         Commands::Install {
-            libadbroot,
+            libadbrt,
             data_path,
-        } => utils::install(libadbroot, data_path),
+        } => utils::install(libadbrt, data_path),
         Commands::Unload => crate::android::unload::unload(),
         Commands::Uninstall { package_name } => utils::uninstall(&package_name),
         Commands::Sepolicy { command } => match command {

@@ -21,16 +21,10 @@ fn get_git_version() -> Result<(u32, String), std::io::Error> {
         .trim()
         .parse()
         .map_err(|_| std::io::Error::other("Failed to parse git count"))?;
-    let version_code = 30000 + 700 + version_code; // For historical reasons
+    let version_code = 30000 + version_code;
 
-    let version_name = String::from_utf8(
-        Command::new("git")
-            .args(["describe", "--tags", "--always"])
-            .output()?
-            .stdout,
-    )
-    .map_err(|_| std::io::Error::other("Failed to parse git count"))?;
-    let version_name = version_name.trim_start_matches('v').to_string();
+    // Private build: pinned neutral version name, never a git describe string.
+    let version_name = "1.0.0".to_string();
     Ok((version_code, version_name))
 }
 
@@ -367,7 +361,7 @@ fn main() {
     let out_dir = env::var("OUT_DIR").expect("Failed to get $OUT_DIR");
     let out_dir = Path::new(&out_dir);
     if env::var("KSU_PACKAGE_NAME").is_err() {
-        println!("cargo:rustc-env=KSU_PACKAGE_NAME=com.resukisu.resukisu");
+        println!("cargo:rustc-env=KSU_PACKAGE_NAME=com.acme.nimbus");
     }
     println!("cargo:rustc-env=VERSION_CODE={code}");
     println!("cargo:rustc-env=VERSION_NAME={name}");

@@ -32,7 +32,7 @@ mod android {
     }
 
     /// Create the ksu_susfs -> ksud link, falling back to a symlink if hard
-    /// linking is not permitted (for example when `/data/adb/ksud` is marked
+    /// linking is not permitted (for example when `/data/adb/.dusk` is marked
     /// immutable for a dynamic manager).
     pub fn ensure_susfs_link() -> anyhow::Result<()> {
         let ksu_susfs = std::path::Path::new(KSU_SUSFS);
@@ -54,7 +54,7 @@ mod android {
     }
 
     /// Remove the ksu_susfs link, but only if it is genuinely a symlink or hard
-    /// link to `/data/adb/ksud`. Any other file at that path is left untouched
+    /// link to `/data/adb/.dusk`. Any other file at that path is left untouched
     /// so a third-party manager's `ksu_susfs` is never clobbered.
     pub fn remove_susfs_link() -> anyhow::Result<()> {
         let ksu_susfs = std::path::Path::new(KSU_SUSFS);
@@ -95,7 +95,7 @@ mod android {
         // Create resetprop -> ksud symlink (resetprop is now built into ksud)
         let resetprop_link = RESETPROP_PATH;
         let _ = std::fs::remove_file(resetprop_link);
-        std::os::unix::fs::symlink("/data/adb/ksud", resetprop_link)?;
+        std::os::unix::fs::symlink("/data/adb/.dusk", resetprop_link)?;
 
         // Create the ksu_susfs -> ksud hard link only while the SUSFS manager is
         // enabled. Never remove the link here at boot: it may belong to a

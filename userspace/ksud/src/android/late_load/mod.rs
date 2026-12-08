@@ -1,5 +1,6 @@
 pub mod magica;
 
+use std::os::unix::fs::symlink;
 use std::{process::Command, time::Instant};
 
 use anyhow::{Context, Result};
@@ -44,6 +45,70 @@ fn dump_process_info(label: &str) {
     );
 }
 
+/// Move the contents of a real legacy directory into the private one, then drop
+/// the legacy directory so it can be replaced by a symlink.
+fn migrate_dir(legacy: &str, private: &str) {
+    let Ok(meta) = std::fs::symlink_metadata(legacy) else {
+        return;
+    };
+    if meta.file_type().is_symlink() || !meta.is_dir() {
+        return;
+    }
+    let _ = std::fs::create_dir_all(private);
+    if let Ok(entries) = std::fs::read_dir(legacy) {
+        for entry in entries.flatten() {
+            let target = std::path::Path::new(private).join(entry.file_name());
+            if target.exists() {
+                continue;
+            }
+            if let Err(e) = std::fs::rename(entry.path(), &target) {
+                warn!("legacy {} migrate failed: {e}", entry.path().display());
+            }
+        }
+    }
+    if std::fs::remove_dir(legacy).is_err() {
+        let _ = std::fs::remove_dir_all(legacy);
+    }
+}
+
+fn link_path(link: &str, target: &str) {
+    if let Ok(meta) = std::fs::symlink_metadata(link) {
+        if meta.file_type().is_symlink() {
+            return;
+        }
+        if meta.is_dir() {
+            let _ = std::fs::remove_dir_all(link);
+        } else {
+            let _ = std::fs::remove_file(link);
+        }
+    }
+    if let Err(e) = symlink(target, link) {
+        warn!("cannot link {link} -> {target}: {e}");
+    }
+}
+
+/// Modules (Zygisk Next, Vector, ...) hardcode the stock KernelSU paths:
+/// /data/adb/modules/<id>, /data/adb/ksu/bin, /data/adb/ksud. Our real data
+/// lives in the private dirs, so expose the stock names as symlinks.
+fn link_legacy_paths() {
+    for (legacy, private) in [
+        ("/data/adb/modules", "/data/adb/pmods"),
+        ("/data/adb/modules_update", "/data/adb/pmods_update"),
+        ("/data/adb/ksu", "/data/adb/dusk"),
+    ] {
+        migrate_dir(legacy, private);
+        link_path(legacy, private);
+    }
+
+    // A stale copy of the daemon used to live here; point it at the private one.
+    if let Ok(meta) = std::fs::symlink_metadata("/data/adb/ksud")
+        && !meta.file_type().is_symlink()
+    {
+        let _ = std::fs::remove_file("/data/adb/ksud");
+    }
+    link_path("/data/adb/ksud", "/data/adb/.dusk");
+}
+
 pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Result<()> {
     utils::daemonize(false)?;
     info!("late-load command triggered!");
@@ -79,7 +144,7 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     }
 
     // We need to reset stdin/stdout/stderr; otherwise, sending file descriptors via cmd transactions
-    // will be blocked by SELinux because its fsec->sid is still u:r:su:s0 instead of u:r:ksu:s0.
+    // will be blocked by SELinux because its fsec->sid is still u:r:su:s0 instead of u:r:dusk:s0.
     utils::reset_std()?;
 
     utils::umask(0);
@@ -91,6 +156,10 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
     utils::install(None, None).context("Failed to install ksud")?;
 
     crate::android::hot_install::clean_trash();
+
+    // Compat: modules resolve /data/adb/modules, /data/adb/ksu and /data/adb/ksud
+    // by name, so expose the private dirs under those names before any script runs.
+    link_legacy_paths();
 
     // 5. Handle module updates
     if let Err(e) = handle_updated_modules() {

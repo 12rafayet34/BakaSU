@@ -13,7 +13,7 @@ val androidSourceCompatibility = rootProject.extra["androidSourceCompatibility"]
 val androidTargetCompatibility = rootProject.extra["androidTargetCompatibility"] as JavaVersion
 
 android {
-    namespace = "org.bakasu.bakasu.baselineprofile"
+    namespace = "com.acme.nimbus.baselineprofile"
     compileSdk {
         version = release(androidCompileSdkVersion) {
             minorApiLevel = androidCompileSdkMinorVersion
