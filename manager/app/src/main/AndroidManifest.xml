@@ -82,7 +82,7 @@
 
                 <data
                     android:host="action"
-                    android:scheme="ksu" />
+                    android:scheme="flowers" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -91,7 +91,7 @@
 
                 <data
                     android:host="webui"
-                    android:scheme="ksu" />
+                    android:scheme="flowers" />
             </intent-filter>
         </activity>
         <!-- 切换图标 -->
@@ -136,7 +136,7 @@
 
                 <data
                     android:host="action"
-                    android:scheme="ksu" />
+                    android:scheme="flowers" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -145,7 +145,7 @@
 
                 <data
                     android:host="webui"
-                    android:scheme="ksu" />
+                    android:scheme="flowers" />
             </intent-filter>
         </activity>
 

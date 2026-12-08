@@ -33,7 +33,7 @@ import com.acme.nimbus.ui.viewmodel.SuperUserUiAction
 import com.acme.nimbus.ui.viewmodel.SuperUserViewModel
 
 private const val WEB_DOMAIN = "mui.kernelsu.org"
-private const val KSU_SCHEME = "ksu"
+private const val KSU_SCHEME = "flowers"
 private const val ICON_HOST = "icon"
 private const val INTERNAL_BLOB_DOWNLOAD_HOST = "blob-download.kernelsu.internal"
 

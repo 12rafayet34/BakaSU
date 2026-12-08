@@ -26,7 +26,7 @@ class Shortcut(
 ) {
     private companion object {
         private const val TAG = "ModuleShortcut"
-        const val SCHEME_KSU = "ksu"
+        const val SCHEME_KSU = "flowers"
         const val HOST_ACTION = "action"
         const val HOST_WEBUI = "webui"
     }

@@ -28,7 +28,7 @@ import com.acme.nimbus.ui.component.ZipType
 import com.acme.nimbus.ui.webui.WebUIActivity
 import org.koin.compose.koinInject
 
-private const val SCHEME_KSU = "ksu"
+private const val SCHEME_KSU = "flowers"
 private const val HOST_ACTION = "action"
 private const val HOST_WEBUI = "webui"
 private const val PARAM_ID = "id"
