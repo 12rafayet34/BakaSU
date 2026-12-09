@@ -94,7 +94,6 @@ import com.acme.nimbus.domain.model.KernelStatus
 import com.acme.nimbus.domain.model.ManagerUpdateChannel
 import com.acme.nimbus.domain.model.ManagerUpdateInfo
 import com.acme.nimbus.domain.usecase.EnqueueManagerUpdateUseCase
-import com.acme.nimbus.magica.MagicaService
 import com.acme.nimbus.ui.component.AppTopAppBar
 import com.acme.nimbus.ui.component.KsuIsValid
 import com.acme.nimbus.ui.component.SwipeableSnackbarHost
@@ -332,21 +331,13 @@ fun HomePage(
                         navigator.push(Route.Install(preselectedKernelUri = null))
                     },
                     onClickJailbreak = {
-                        loadingDialog.showLoading()
-                        context.startService(Intent(context, MagicaService::class.java))
-                        // Manager will be force-stopped and restarted by late-load on success.
-                        // If that doesn't happen within timeout, jailbreak likely failed.
-                        scope.launch(Dispatchers.IO) {
-                            delay(30_000.milliseconds)
-                            withContext(Dispatchers.Main) {
-                                loadingDialog.hide()
-                                Toast.makeText(
-                                    context,
-                                    R.string.jailbreak_timeout,
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        }
+                        // Magica (bootless self-root) is removed in this private build;
+                        // root is provided externally (DirtyFrag), so this is a no-op.
+                        Toast.makeText(
+                            context,
+                            R.string.jailbreak_timeout,
+                            Toast.LENGTH_LONG,
+                        ).show()
                     },
                 )
             }

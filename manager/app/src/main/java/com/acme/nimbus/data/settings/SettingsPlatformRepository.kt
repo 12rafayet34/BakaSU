@@ -19,7 +19,6 @@ import com.acme.nimbus.domain.model.AppearanceSetting
 import com.acme.nimbus.domain.model.PlatformFeatureStatus
 import com.acme.nimbus.domain.model.PlatformSetting
 import com.acme.nimbus.domain.model.SettingsPlatformSnapshot
-import com.acme.nimbus.magica.BootCompletedReceiver
 import com.acme.nimbus.ui.theme.BackgroundManager
 import com.acme.nimbus.ui.theme.CardConfig
 import com.acme.nimbus.ui.theme.ThemeConfig
@@ -318,15 +317,8 @@ class SettingsPlatformRepository(
     }
 
     private fun setAutoJailbreak(enabled: Boolean) {
-        application.packageManager.setComponentEnabledSetting(
-            ComponentName(application, BootCompletedReceiver::class.java),
-            if (enabled) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } else {
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            },
-            PackageManager.DONT_KILL_APP,
-        )
+        // Magica (bootless self-root) is removed in this private build; the boot
+        // receiver no longer exists, so this setting is just persisted.
         settings.putBoolean("auto_jailbreak", enabled)
     }
 
