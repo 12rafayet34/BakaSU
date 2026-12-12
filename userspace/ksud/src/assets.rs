@@ -12,7 +12,7 @@ mod android {
     };
 
     pub const RESETPROP_PATH: &str = concatcp!(BINARY_DIR, "resetprop");
-    pub const KSU_SUSFS: &str = concatcp!(BINARY_DIR, "ksu_susfs");
+    pub const KSU_SUSFS: &str = concatcp!(BINARY_DIR, "susfs");
     pub const BUSYBOX_PATH: &str = concatcp!(BINARY_DIR, "busybox");
     pub const BOOTCTL_PATH: &str = concatcp!(BINARY_DIR, "bootctl");
 

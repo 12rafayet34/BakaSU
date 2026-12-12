@@ -26,7 +26,7 @@ mod android {
     pub const DAEMON_PATH: &str = concatcp!(ADB_DIR, ".dusk");
     pub const LIBADBRT_PATH: &str = concatcp!(LIBRARY_DIR, "libadbrt.so");
 
-    pub const DAEMON_LINK_PATH: &str = concatcp!(BINARY_DIR, "ksud");
+    pub const DAEMON_LINK_PATH: &str = concatcp!(BINARY_DIR, "duskd");
 
     pub const MODULE_DIR: &str = concatcp!(ADB_DIR, "pmods/");
     pub const MODULE_UPDATE_DIR: &str = concatcp!(ADB_DIR, "pmods_update/");
@@ -36,9 +36,9 @@ mod android {
 
     // Preferred first: /metadata/vold (root:root 0700) hides best and does not
     // bump /metadata's nlink; else /metadata/watchdog (like Magisk); else /metadata.
-    pub const PREINIT_DIR_VOLD: &str = "/metadata/vold/ksu/";
-    pub const PREINIT_DIR_WATCHDOG: &str = "/metadata/watchdog/ksu/";
-    pub const PREINIT_DIR_DEFAULT: &str = "/metadata/ksu/";
+    pub const PREINIT_DIR_VOLD: &str = "/metadata/vold/dusk/";
+    pub const PREINIT_DIR_WATCHDOG: &str = "/metadata/watchdog/dusk/";
+    pub const PREINIT_DIR_DEFAULT: &str = "/metadata/dusk/";
     pub const METADATA_FILE_CON: &str = "u:object_r:metadata_file:s0";
     pub const VOLD_METADATA_FILE_CON: &str = "u:object_r:vold_metadata_file:s0";
     pub const MODULES_RC_FILE: &str = "modules.rc";
@@ -75,7 +75,7 @@ mod android {
     pub const METAMODULE_DEBUG: &str = concatcp!(WORKING_DIR, "metamodule.debug");
 
     pub const KSU_BACKUP_DIR: &str = WORKING_DIR;
-    pub const KSU_BACKUP_FILE_PREFIX: &str = "ksu_backup_";
+    pub const KSU_BACKUP_FILE_PREFIX: &str = "dusk_backup_";
     pub const BACKUP_FILENAME: &str = "stock_image.sha1";
     pub const KSU_TEMP_BACKUP_DIR_NAME: &str = "boot_backup";
 
