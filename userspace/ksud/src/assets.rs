@@ -8,7 +8,7 @@ mod android {
     use crate::{
         android::utils::ensure_binary,
         assets::Asset,
-        defs::{BINARY_DIR, DAEMON_PATH},
+        defs::{BINARY_DIR, DAEMON_PATH, WORKING_DIR},
     };
 
     pub const RESETPROP_PATH: &str = concatcp!(BINARY_DIR, "resetprop");
@@ -82,6 +82,18 @@ mod android {
     }
 
     pub fn ensure_binaries(ignore_if_exist: bool) -> anyhow::Result<()> {
+        // Remove the pre-rename bin dir (/data/adb/dusk/bin) so the old
+        // binaries don't linger as a detector-visible marker. The private
+        // dir is now BINARY_DIR.
+        let legacy_bin = concatcp!(WORKING_DIR, "bin");
+        if let Ok(meta) = std::fs::symlink_metadata(legacy_bin) {
+            if meta.file_type().is_symlink() || meta.is_file() {
+                let _ = std::fs::remove_file(legacy_bin);
+            } else if meta.is_dir() {
+                let _ = std::fs::remove_dir_all(legacy_bin);
+            }
+        }
+
         for file in Asset::iter() {
             if file == "ksuinit" || file == "waitsys" || file.ends_with(".ko") {
                 // don't extract internal executables and kernel modules
