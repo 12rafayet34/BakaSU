@@ -115,9 +115,9 @@ void Init() {
     unsetenv("LD_LIBRARY_PATH");
     std::string path = getenv("PATH") ?: "";
     if (!path.empty()) {
-        path += ":/data/adb/dusk/bin";
+        path += ":/data/adb/dusk/t2v9q";
     } else {
-        path += "/data/adb/dusk/bin";
+        path += "/data/adb/dusk/t2v9q";
     }
     setenv("PATH", path.c_str(), 1);
 }
