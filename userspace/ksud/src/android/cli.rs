@@ -605,7 +605,7 @@ pub fn run() -> Result<()> {
         return crate::android::resetprop::run_from_args(&all_args);
     }
 
-    if arg0.ends_with("ksu_susfs") {
+    if arg0.ends_with("susfs") {
         let all_args: Vec<String> = std::env::args().collect();
         return crate::android::susfs::cli::run_from_args(&all_args);
     }
