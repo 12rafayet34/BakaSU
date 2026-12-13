@@ -2,8 +2,8 @@
 #define MANAGER_SIGN_H
 
 // Private manager (Flowers) — only this key is trusted by the kernel.
-#define EXPECTED_SIZE_FLOWERS 0x0376
-#define EXPECTED_HASH_FLOWERS "cd582d8ed36abb1eca2c9b6cb4560495558e6c9bee8dafadad26cc3d78a62799"
+#define EXPECTED_SIZE_FLOWERS 0x02cd
+#define EXPECTED_HASH_FLOWERS "0df283fac34d96d8e159ca8778dc524ec27a796f1644e377bad8ed539e371567"
 
 typedef struct {
     unsigned size;
