@@ -20,6 +20,9 @@ import com.acme.nimbus.data.download.DownloadRepository
 import com.acme.nimbus.data.file.ModuleFileRepository
 import com.acme.nimbus.data.flash.FlashRepository
 import com.acme.nimbus.data.kernel.KernelRepository
+import com.acme.nimbus.data.license.AppSignature
+import com.acme.nimbus.data.license.LicenseRepository
+import com.acme.nimbus.data.license.LicenseStore
 import com.acme.nimbus.data.kernel.UmountRepository
 import com.acme.nimbus.data.logging.BugreportRepository
 import com.acme.nimbus.data.logging.SulogRepository
@@ -181,6 +184,7 @@ import com.acme.nimbus.ui.viewmodel.DynamicManagerViewModel
 import com.acme.nimbus.ui.viewmodel.ExecuteModuleActionViewModel
 import com.acme.nimbus.ui.viewmodel.FlashViewModel
 import com.acme.nimbus.ui.viewmodel.HomeViewModel
+import com.acme.nimbus.ui.viewmodel.LicenseViewModel
 import com.acme.nimbus.ui.viewmodel.InstallViewModel
 import com.acme.nimbus.ui.viewmodel.KernelFlashViewModel
 import com.acme.nimbus.ui.viewmodel.MainIntentViewModel
@@ -242,6 +246,9 @@ val coreModule = module {
 
 val repositoryModule = module {
     single { KsuCliRepository(androidApplication()) }
+    single { LicenseStore(androidApplication()) }
+    single { AppSignature(androidApplication()) }
+    singleOf(::LicenseRepository)
     singleOf(::CountRepository)
     singleOf(::InstalledPackageCache)
     singleOf(::AppIconDataSource)
@@ -451,6 +458,7 @@ val viewModelModule = module {
         )
     }
     viewModelOf(::HomeViewModel)
+    viewModelOf(::LicenseViewModel)
     viewModelOf(::InstallViewModel)
     viewModelOf(::MainIntentViewModel)
     viewModelOf(::KernelFlashViewModel)

@@ -296,6 +296,46 @@
     <string name="GKI_install_methods">Flash AnyKernel3</string>
     <string name="configuration">Configure</string>
     <string name="app_settings">Application Settings</string>
+
+    <!-- License / activation gate -->
+    <string name="license_title">Activation required</string>
+    <string name="license_subtitle">Paste your activation token to continue. The token is checked offline, no internet needed.</string>
+    <string name="license_token_hint">NIMBUS1.…</string>
+    <string name="license_activate">Activate</string>
+    <string name="license_paste">Paste</string>
+    <string name="license_exit">Exit</string>
+    <string name="license_clipboard_empty">Clipboard is empty</string>
+    <string name="license_device_id">Device ID</string>
+    <string name="license_device_id_hint">Send this to the admin if you want a token locked to this device.</string>
+    <string name="license_copied">Copied</string>
+    <string name="license_attempts_left">%1$d attempt(s) left</string>
+
+    <string name="license_error_malformed">This is not a valid token.</string>
+    <string name="license_error_unsupported">This token was made for a different version of the app.</string>
+    <string name="license_error_signature">Invalid token.</string>
+    <string name="license_error_expired">This token has expired.</string>
+    <string name="license_error_not_yet_valid">This token is not valid yet. Check the date on your device.</string>
+    <string name="license_error_device">This token belongs to a different device.</string>
+    <string name="license_error_clock">The system clock looks wrong. Set the correct date and time, then try again.</string>
+    <string name="license_error_revoked">This token has been revoked.</string>
+    <string name="license_error_tampered">This build is not the original signed APK. Reinstall the official one.</string>
+    <string name="license_home_summary">%1$d day(s) left · expires %2$s</string>
+    <string name="license_home_token">Token %1$s · %2$s</string>
+
+    <string name="license_settings">License</string>
+    <string name="license_settings_active">Active · %1$d day(s) left</string>
+    <string name="license_settings_inactive">Not activated</string>
+    <string name="license_status">Status</string>
+    <string name="license_time_left">Time left</string>
+    <string name="license_time_left_value">%1$d day(s), %2$d hour(s)</string>
+    <string name="license_expires">Expires</string>
+    <string name="license_token_id">Token</string>
+    <string name="license_note">Note</string>
+    <string name="license_device">Device</string>
+    <string name="license_device_bound">device locked</string>
+    <string name="license_any_device">any device</string>
+    <string name="license_replace_token">Replace token</string>
+    <string name="license_replaced">Token updated</string>
     <string name="tools">Tools</string>
     <string name="no_apps_found">Application not found</string>
     <string name="appearance_settings">Customize the toolbar</string>

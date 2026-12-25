@@ -24,9 +24,11 @@ import com.acme.nimbus.domain.usecase.ApplyLanguageUseCase
 import com.acme.nimbus.domain.usecase.EnsureManagerInstalledUseCase
 import com.acme.nimbus.domain.usecase.ObserveStartupStateUseCase
 import com.acme.nimbus.ui.activity.util.ThemeUtils
+import com.acme.nimbus.ui.screen.license.LicenseGate
 import com.acme.nimbus.ui.theme.KernelSUTheme
 import com.acme.nimbus.ui.viewmodel.HomeUiAction
 import com.acme.nimbus.ui.viewmodel.HomeViewModel
+import com.acme.nimbus.ui.viewmodel.LicenseViewModel
 import com.acme.nimbus.ui.viewmodel.ModuleUiAction
 import com.acme.nimbus.ui.viewmodel.ModuleViewModel
 import com.acme.nimbus.ui.viewmodel.SettingsUiAction
@@ -39,6 +41,7 @@ open class MainActivity : ComponentActivity() {
     private val homeViewModel: HomeViewModel by viewModel()
     private val moduleViewModel: ModuleViewModel by viewModel()
     private val settingsViewModel: SettingsViewModel by viewModel()
+    private val licenseViewModel: LicenseViewModel by viewModel()
     private val observeStartupState: ObserveStartupStateUseCase by inject()
     private val ensureManagerInstalled: EnsureManagerInstalledUseCase by inject()
     private val themeUtils: ThemeUtils by inject()
@@ -110,9 +113,13 @@ open class MainActivity : ComponentActivity() {
 
             setContent {
                 KernelSUTheme {
-                    when (val state = startupState.collectAsStateWithLifecycle().value) {
-                        is StartupState.Failed -> StartupFailureContent(state.message)
-                        else -> NavContainer(settingsViewModel, intentChannel)
+                    // Nothing below this gate is composed until a valid activation token
+                    // is stored, and it re-checks once a minute while the app is open.
+                    LicenseGate(viewModel = licenseViewModel) {
+                        when (val state = startupState.collectAsStateWithLifecycle().value) {
+                            is StartupState.Failed -> StartupFailureContent(state.message)
+                            else -> NavContainer(settingsViewModel, intentChannel)
+                        }
                     }
                 }
             }
@@ -145,6 +152,8 @@ open class MainActivity : ComponentActivity() {
             super.onResume()
             themeUtils.onActivityResume()
             synchronizeUiSettings()
+            // Cheap: re-verify the stored token every time the app comes to the foreground.
+            licenseViewModel.refresh()
         } catch (e: Exception) {
             e.printStackTrace()
         }

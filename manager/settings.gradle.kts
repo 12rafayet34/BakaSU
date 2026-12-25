@@ -21,5 +21,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "flowers"
 include(":app")
+include(":token-core")
 include(":baselineprofile")
 include(":lint-rules")

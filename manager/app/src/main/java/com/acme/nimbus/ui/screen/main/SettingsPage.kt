@@ -87,7 +87,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.acme.nimbus.BuildConfig
 import com.acme.nimbus.R
+import com.acme.nimbus.data.license.LicenseState
 import com.acme.nimbus.domain.usecase.GenerateBugreportUseCase
+import com.acme.nimbus.ui.screen.license.messageRes
 import com.acme.nimbus.ui.component.AppTopAppBar
 import com.acme.nimbus.ui.component.ConfirmResult
 import com.acme.nimbus.ui.component.SwipeableSnackbarHost
@@ -109,6 +111,7 @@ import com.acme.nimbus.ui.util.LocalSnackbarHost
 import com.acme.nimbus.ui.util.adaptiveScaffoldWindowInsets
 import com.acme.nimbus.ui.util.showReplacingSnackbar
 import com.acme.nimbus.ui.viewmodel.HomeViewModel
+import com.acme.nimbus.ui.viewmodel.LicenseViewModel
 import com.acme.nimbus.ui.viewmodel.SettingsUiAction
 import com.acme.nimbus.ui.viewmodel.SettingsViewModel
 import org.koin.compose.koinInject
@@ -130,6 +133,8 @@ fun SettingsPage(bottomPadding: Dp) {
     val snackBarHost = LocalSnackbarHost.current
     val settingsViewModel = koinViewModel<SettingsViewModel>()
     val homeViewModel = koinViewModel<HomeViewModel>()
+    val licenseViewModel = koinViewModel<LicenseViewModel>()
+    val licenseState by licenseViewModel.state.collectAsStateWithLifecycle()
     val generateBugreport = koinInject<GenerateBugreportUseCase>()
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
@@ -463,6 +468,31 @@ fun SettingsPage(bottomPadding: Dp) {
                                             enabled,
                                         ),
                                     )
+                                },
+                            )
+                        }
+
+                        item {
+                            // License / activation status
+                            SettingsJumpPageWidget(
+                                icon = Icons.TwoTone.VerifiedUser,
+                                title = stringResource(R.string.license_settings),
+                                description = when (val current = licenseState) {
+                                    is LicenseState.Active -> stringResource(
+                                        R.string.license_settings_active,
+                                        current.daysLeft,
+                                    )
+
+                                    LicenseState.Missing -> stringResource(R.string.license_settings_inactive)
+                                    is LicenseState.Invalid -> stringResource(current.error.messageRes())
+                                },
+                                descriptionColor = if (licenseState is LicenseState.Active) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                                onClick = {
+                                    navigator.push(Route.License)
                                 },
                             )
                         }

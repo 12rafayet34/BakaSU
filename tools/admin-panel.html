@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nimbus License Admin</title>
+<style>
+  :root{
+    --bg:#0b0e14; --card:#141924; --card2:#1a2130; --line:#242c3d;
+    --text:#e6edf3; --dim:#8b98ad; --accent:#5b9dff; --ok:#3ddc97; --err:#ff6b6b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:0 0 60px;}
+  header{padding:20px 18px 8px}
+  h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px}
+  header p{margin:4px 0 0;color:var(--dim);font-size:13px}
+  .tabs{display:flex;gap:6px;padding:14px 18px;position:sticky;top:0;
+    background:linear-gradient(var(--bg) 70%,transparent);z-index:9}
+  .tab{flex:1;padding:9px 0;text-align:center;border-radius:11px;border:1px solid var(--line);
+    background:var(--card);color:var(--dim);font-size:13.5px;cursor:pointer;transition:.15s}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#04101f;font-weight:650}
+  main{padding:4px 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--dim);
+    text-transform:uppercase;letter-spacing:.7px}
+  label{display:block;font-size:12.5px;color:var(--dim);margin:12px 0 5px}
+  input,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+    border-radius:11px;padding:11px 12px;font-size:14px;font-family:inherit;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:74px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:0}
+  button{background:var(--accent);color:#04101f;border:0;border-radius:11px;padding:12px 16px;
+    font-size:14px;font-weight:650;cursor:pointer;font-family:inherit;width:100%;transition:.15s}
+  button:active{transform:scale(.985)}
+  button.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line);font-weight:500}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .chips{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .chip{flex:1;min-width:56px;padding:9px 0;text-align:center;border-radius:10px;background:var(--card2);
+    border:1px solid var(--line);color:var(--dim);font-size:13px;cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#04101f;font-weight:650}
+  .out{margin-top:14px;background:#0a1626;border:1px solid #1e3550;border-radius:12px;padding:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all;
+    color:#9fd0ff;line-height:1.45}
+  .meta{margin-top:10px;font-size:12.5px;color:var(--dim)}
+  .meta b{color:var(--text);font-weight:600}
+  .hint{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+  .warn{background:#2a1a12;border:1px solid #5a3418;color:#ffb37a;border-radius:12px;
+    padding:12px;font-size:12.5px;line-height:1.5;margin-bottom:14px}
+  .ok{color:var(--ok)} .err{color:var(--err)}
+  .hidden{display:none}
+  .k{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--dim);
+    word-break:break-all;line-height:1.5}
+  .hist{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  .hist:first-child{border-top:0;padding-top:0}
+  .hist .t{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#9fd0ff;
+    word-break:break-all;margin:5px 0 7px}
+  .hist .d{font-size:12.5px;color:var(--dim)}
+  .mini{padding:7px 10px;font-size:12px;width:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nimbus License Admin</h1>
+  <p>Offline token issuer &middot; ECDSA P-256 &middot; admin only</p>
+</header>
+
+<div class="tabs">
+  <div class="tab on" data-tab="issue">Issue</div>
+  <div class="tab" data-tab="key">Key</div>
+  <div class="tab" data-tab="history">History</div>
+</div>
+
+<main>
+  <div id="noSubtle" class="warn hidden">
+    WebCrypto is not available here. Open this file over <b>https://</b>,
+    <b>localhost</b> or from an app WebView with a secure origin.
+  </div>
+
+  <!-- ============ ISSUE ============ -->
+  <section id="tab-issue">
+    <div id="noKeyWarn" class="warn hidden">
+      No signing key loaded yet. Go to the <b>Key</b> tab first and generate or import one.
+    </div>
+
+    <div class="card">
+      <h2>Validity</h2>
+      <div class="chips" id="dayChips">
+        <div class="chip" data-days="1">1d</div>
+        <div class="chip" data-days="7">7d</div>
+        <div class="chip on" data-days="30">30d</div>
+        <div class="chip" data-days="90">90d</div>
+        <div class="chip" data-days="365">1y</div>
+      </div>
+      <label for="days">Custom days</label>
+      <input id="days" type="number" min="1" max="3650" value="30" inputmode="numeric">
+      <div class="meta" id="expiryPreview"></div>
+    </div>
+
+    <div class="card">
+      <h2>Options</h2>
+      <label for="note">Note (optional)</label>
+      <input id="note" type="text" placeholder="e.g. daily driver" maxlength="64">
+      <label for="did">Bind to device id (optional, leave empty = any device)</label>
+      <input id="did" type="text" placeholder="A1B2C3D4E5F60718" maxlength="32"
+             autocapitalize="characters" spellcheck="false">
+      <div class="hint">
+        The device id is shown in the manager app under Settings → License. Leaving this
+        empty makes the token work on any phone.
+      </div>
+    </div>
+
+    <button id="issueBtn">Generate token</button>
+
+    <div id="issued"></div>
+  </section>
+
+  <!-- ============ KEY ============ -->
+  <section id="tab-key" class="hidden">
+    <div class="warn">
+      The private key never leaves this browser and is not in the repo. Lose it and every
+      token you issued so far can no longer be re-issued; leak it and anyone can forge
+      tokens. Keep a backup.
+    </div>
+
+    <div class="card">
+      <h2>Signing key</h2>
+      <div id="keyStatus" class="meta">No key loaded.</div>
+      <div class="row" style="margin-top:14px">
+        <button id="genBtn">Generate new key</button>
+        <button id="importBtn" class="ghost">Import private key</button>
+      </div>
+      <textarea id="keyInput" class="hidden" placeholder="paste base64 PKCS#8 private key"></textarea>
+      <button id="importConfirm" class="ghost hidden" style="margin-top:9px">Use this key</button>
+      <div class="row" style="margin-top:9px">
+        <button id="exportBtn" class="ghost">Export key (copy)</button>
+        <button id="clearKeyBtn" class="ghost">Forget key</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Public key</h2>
+      <div class="hint">Paste this into
+        <code>manager/token-core/src/main/java/com/acme/nimbus/token/LicensePublicKey.kt</code>
+      </div>
+      <div class="out" id="pubOut">—</div>
+      <button id="copyPub" class="ghost mini" style="margin-top:10px">Copy public key</button>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section id="tab-history" class="hidden">
+    <div id="historyList" class="card"><div class="meta">Nothing issued yet.</div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const PREFIX = "NIMBUS1";
+const STORE = "nimbus_license_admin_v1";
+const DAY = 86400;
+
+/* ---------- tiny helpers ---------- */
+const $ = (id) => document.getElementById(id);
+
+const b64enc = (bytes) => btoa(String.fromCharCode(...bytes));
+const b64dec = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+const b64url = (bytes) => b64enc(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+function store() {
+  try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch { return {}; }
+}
+function save(patch) {
+  localStorage.setItem(STORE, JSON.stringify({ ...store(), ...patch }));
+}
+
+/* ---------- key handling ---------- */
+let privateKey = null;   // CryptoKey
+let privateB64 = "";
+let publicB64 = "";
+
+async function keyFromPkcs8(pkcs8B64) {
+  const key = await crypto.subtle.importKey(
+    "pkcs8", b64dec(pkcs8B64.trim()),
+    { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]
+  );
+  // recover the public half from the JWK
+  const jwk = await crypto.subtle.exportKey("jwk", key);
+  const pub = await crypto.subtle.importKey(
+    "jwk", { kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, ext: true },
+    { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]
+  );
+  return { key, publicB64: b64enc(new Uint8Array(await crypto.subtle.exportKey("spki", pub))) };
+}
+
+async function generateKey() {
+  const kp = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]
+  );
+  const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kp.privateKey));
+  const spki = new Uint8Array(await crypto.subtle.exportKey("spki", kp.publicKey));
+  return { privateB64: b64enc(pkcs8), publicB64: b64enc(spki) };
+}
+
+async function loadStoredKey() {
+  const s = store();
+  if (!s.privateKey) { renderKey(); return; }
+  try {
+    const { key, publicB64: pub } = await keyFromPkcs8(s.privateKey);
+    privateKey = key; privateB64 = s.privateKey; publicB64 = pub;
+    save({ publicKey: pub });
+  } catch (e) {
+    console.error(e);
+    privateKey = null;
+  }
+  renderKey();
+}
+
+function renderKey() {
+  const loaded = !!privateKey;
+  $("keyStatus").innerHTML = loaded
+    ? `<span class="ok">Key loaded.</span> Fingerprint: <span class="k">${publicB64.slice(-24)}</span>`
+    : "No key loaded.";
+  $("pubOut").textContent = loaded ? publicB64 : "—";
+  $("noKeyWarn").classList.toggle("hidden", loaded);
+  $("issueBtn").disabled = !loaded;
+}
+
+/* ---------- token issuing ---------- */
+function randomTid() {
+  const b = crypto.getRandomValues(new Uint8Array(4));
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+async function issueToken() {
+  if (!privateKey) return;
+
+  const days = Math.max(1, Math.floor(Number($("days").value) || 0));
+  if (!days) { alert("Enter a valid number of days."); return; }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const payload = {
+    v: 1,
+    tid: randomTid(),
+    iat: nowSec,
+    exp: nowSec + days * DAY,
+    did: ($("did").value || "").trim().toUpperCase(),
+    note: ($("note").value || "").trim()
+  };
+
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  const payloadSeg = b64url(bytes);
+  const signingInput = new TextEncoder().encode(PREFIX + "." + payloadSeg);
+  const sig = new Uint8Array(
+    await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, signingInput)
+  );
+  const token = `${PREFIX}.${payloadSeg}.${b64url(sig)}`;
+
+  renderIssued(token, payload, days);
+
+  const s = store();
+  const history = Array.isArray(s.history) ? s.history : [];
+  history.unshift({ token, payload, days, createdAt: Date.now() });
+  save({ history: history.slice(0, 100) });
+  renderHistory();
+}
+
+function renderIssued(token, payload, days) {
+  const expires = new Date(payload.exp * 1000);
+  $("issued").innerHTML = `
+    <div class="card" style="margin-top:14px">
+      <h2>Token ready</h2>
+      <div class="out" id="tokOut">${token}</div>
+      <div class="meta">
+        <b>${days}</b> day(s) &middot; expires <b>${expires.toLocaleString()}</b><br>
+        id <b>${payload.tid}</b>${payload.did ? ` &middot; device <b>${payload.did}</b>` : " &middot; any device"}
+      </div>
+      <button id="copyTok" class="ghost mini" style="margin-top:11px">Copy token</button>
+    </div>`;
+  $("copyTok").onclick = () => copy(token, $("copyTok"));
+}
+
+function renderHistory() {
+  const history = store().history || [];
+  if (!history.length) {
+    $("historyList").innerHTML = `<div class="meta">Nothing issued yet.</div>`;
+    return;
+  }
+  $("historyList").innerHTML = history.map((h, i) => {
+    const exp = new Date(h.payload.exp * 1000);
+    const dead = Date.now() > h.payload.exp * 1000;
+    return `<div class="hist">
+      <div class="d">${h.days}d &middot; ${h.payload.tid} &middot;
+        ${h.payload.did ? "device bound" : "any device"} &middot;
+        <span class="${dead ? "err" : "ok"}">${dead ? "expired" : "active"}</span> until
+        ${exp.toLocaleDateString()}</div>
+      <div class="t">${h.token}</div>
+      <button class="ghost mini" onclick="copyHistory(${i}, this)">Copy</button>
+    </div>`;
+  }).join("");
+}
+
+window.copyHistory = (i, btn) => copy(store().history[i].token, btn);
+
+function copy(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Copied";
+    setTimeout(() => { btn.textContent = old; }, 1400);
+  }).catch(() => alert(text));
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll(".tab").forEach((el) => {
+  el.onclick = () => {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("on"));
+    el.classList.add("on");
+    ["issue", "key", "history"].forEach((name) => {
+      $("tab-" + name).classList.toggle("hidden", name !== el.dataset.tab);
+    });
+    if (el.dataset.tab === "history") renderHistory();
+    if (el.dataset.tab === "key") renderKey();
+  };
+});
+
+$("dayChips").onclick = (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on"));
+  chip.classList.add("on");
+  $("days").value = chip.dataset.days;
+  renderExpiryPreview();
+};
+$("days").oninput = () => {
+  document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on"));
+  renderExpiryPreview();
+};
+
+function renderExpiryPreview() {
+  const days = Math.max(1, Math.floor(Number($("days").value) || 30));
+  const exp = new Date(Date.now() + days * DAY * 1000);
+  $("expiryPreview").innerHTML = `Expires on <b>${exp.toLocaleString()}</b>`;
+}
+
+$("issueBtn").onclick = () => issueToken().catch((e) => alert("Error: " + e.message));
+
+$("genBtn").onclick = async () => {
+  if (store().privateKey && !confirm("Replace the key that is already loaded? Old tokens still verify, but you will not be able to re-issue them.")) return;
+  const { privateB64: priv, publicB64: pub } = await generateKey();
+  save({ privateKey: priv, publicKey: pub });
+  await loadStoredKey();
+  alert("New key generated.\n\nCopy the PUBLIC key from the box below into LicensePublicKey.kt "
+      + "and rebuild the manager APK, otherwise it will reject every token.");
+};
+
+$("importBtn").onclick = () => {
+  $("keyInput").classList.remove("hidden");
+  $("importConfirm").classList.remove("hidden");
+  $("keyInput").focus();
+};
+
+$("importConfirm").onclick = async () => {
+  const value = $("keyInput").value.trim();
+  if (!value) return;
+  try {
+    const { publicB64: pub } = await keyFromPkcs8(value);
+    save({ privateKey: value, publicKey: pub });
+    await loadStoredKey();
+    $("keyInput").value = "";
+    $("keyInput").classList.add("hidden");
+    $("importConfirm").classList.add("hidden");
+  } catch (e) {
+    alert("That does not look like a base64 PKCS#8 P-256 private key.\n" + e.message);
+  }
+};
+
+$("exportBtn").onclick = () => {
+  if (!privateB64) { alert("No key loaded."); return; }
+  copy(privateB64, $("exportBtn"));
+};
+
+$("clearKeyBtn").onclick = () => {
+  if (!confirm("Forget the key? Make sure you exported a backup first.")) return;
+  const s = store(); delete s.privateKey; delete s.publicKey;
+  localStorage.setItem(STORE, JSON.stringify(s));
+  privateKey = null; privateB64 = ""; publicB64 = "";
+  renderKey();
+};
+
+$("copyPub").onclick = () => publicB64 && copy(publicB64, $("copyPub"));
+
+/* ---------- boot ---------- */
+(async function boot() {
+  if (!window.crypto || !crypto.subtle) {
+    $("noSubtle").classList.remove("hidden");
+    return;
+  }
+  renderExpiryPreview();
+  await loadStoredKey();
+  renderHistory();
+})();
+</script>
+</body>
+</html>

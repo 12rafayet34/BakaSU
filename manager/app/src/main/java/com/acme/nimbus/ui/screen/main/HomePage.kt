@@ -47,7 +47,10 @@ import androidx.compose.material.icons.twotone.Smartphone
 import androidx.compose.material.icons.twotone.Tag
 import androidx.compose.material.icons.twotone.TaskAlt
 import androidx.compose.material.icons.twotone.Tune
+import androidx.compose.material.icons.twotone.VerifiedUser
 import androidx.compose.material.icons.twotone.VolunteerActivism
+import androidx.compose.material.icons.twotone.VpnKey
+import androidx.compose.material.icons.twotone.Timer
 import androidx.compose.material.icons.twotone.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -89,6 +92,7 @@ import kotlinx.coroutines.withContext
 import com.acme.nimbus.BuildConfig
 import com.acme.nimbus.Natives.KernelPatchImplementation
 import com.acme.nimbus.R
+import com.acme.nimbus.data.license.LicenseState
 import com.acme.nimbus.domain.model.HomeSystemInfo
 import com.acme.nimbus.domain.model.KernelStatus
 import com.acme.nimbus.domain.model.ManagerUpdateChannel
@@ -118,6 +122,7 @@ import com.acme.nimbus.ui.util.adaptiveScaffoldWindowInsets
 import com.acme.nimbus.ui.util.downloader.downloadManagerUpdate
 import com.acme.nimbus.ui.viewmodel.HomeUiAction
 import com.acme.nimbus.ui.viewmodel.HomeUiEvent
+import com.acme.nimbus.ui.viewmodel.LicenseViewModel
 import com.acme.nimbus.ui.viewmodel.HomeUiState
 import com.acme.nimbus.ui.viewmodel.HomeViewModel
 import org.koin.compose.koinInject
@@ -342,6 +347,8 @@ fun HomePage(
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))
+            LicenseCard(onClick = { navigator.push(Route.License) })
+            Spacer(modifier = Modifier.height(10.dp))
             ManagerUpdateCard(uiState.stableManagerUpdate)
             ManagerUpdateCard(uiState.betaManagerUpdate)
             if (uiState.isBetaManagerUpdateCheckFailed) {
@@ -377,6 +384,66 @@ fun HomePage(
         }
     }
 }
+
+/**
+ * Activation status right on the home page: how many days are left, when it expires and
+ * which token is in use. Tapping it opens the full license screen.
+ */
+@Composable
+private fun LicenseCard(onClick: () -> Unit) {
+    val licenseViewModel = koinViewModel<LicenseViewModel>()
+    val state by licenseViewModel.state.collectAsStateWithLifecycle()
+    val active = state as? LicenseState.Active ?: return
+
+    SegmentedColumn(title = stringResource(R.string.license_settings)) {
+        item {
+            SettingsBaseWidget(
+                icon = Icons.TwoTone.VerifiedUser,
+                title = stringResource(R.string.license_settings_active, active.daysLeft),
+                description = stringResource(
+                    R.string.license_home_summary,
+                    active.daysLeft,
+                    formatLicenseDate(active.expiresAtMillis),
+                ),
+                descriptionColor = MaterialTheme.colorScheme.primary,
+                onClick = { onClick() },
+            )
+        }
+        item {
+            SettingsBaseWidget(
+                icon = Icons.TwoTone.Timer,
+                title = stringResource(R.string.license_time_left),
+                description = stringResource(
+                    R.string.license_time_left_value,
+                    active.daysLeft,
+                    active.hoursLeft % 24,
+                ),
+                onClick = { onClick() },
+            )
+        }
+        item {
+            SettingsBaseWidget(
+                icon = Icons.TwoTone.VpnKey,
+                title = stringResource(R.string.license_token_id),
+                description = stringResource(
+                    R.string.license_home_token,
+                    active.tokenId,
+                    if (active.deviceBound) {
+                        stringResource(R.string.license_device_bound)
+                    } else {
+                        stringResource(R.string.license_any_device)
+                    },
+                ),
+                onClick = { onClick() },
+            )
+        }
+    }
+}
+
+private fun formatLicenseDate(millis: Long): String =
+    java.time.Instant.ofEpochMilli(millis)
+        .atZone(java.time.ZoneId.systemDefault())
+        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
 
 @Composable
 private fun ManagerUpdateCard(update: ManagerUpdateInfo?) {

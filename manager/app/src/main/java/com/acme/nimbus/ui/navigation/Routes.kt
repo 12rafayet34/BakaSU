@@ -48,6 +48,10 @@ sealed interface Route :
 
     @Parcelize
     @Serializable
+    data object License : Route
+
+    @Parcelize
+    @Serializable
     data object AppProfileTemplate : Route
 
     @Parcelize

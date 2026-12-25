@@ -100,6 +100,7 @@ import com.acme.nimbus.ui.screen.UmountManagerScreen
 import com.acme.nimbus.ui.screen.about.AboutScreen
 import com.acme.nimbus.ui.screen.about.OpenSourceLicenseScreen
 import com.acme.nimbus.ui.screen.kernelFlash.KernelFlashScreen
+import com.acme.nimbus.ui.screen.license.LicenseScreen
 import com.acme.nimbus.ui.screen.main.MainScreen
 import com.acme.nimbus.ui.screen.moduleRepo.AddRepositoryScreen
 import com.acme.nimbus.ui.screen.moduleRepo.ModuleRepoScreen
@@ -564,6 +565,17 @@ fun NavContainer(
                     useBlur = useBlur,
                 ) {
                     MainScreen(pagerInterceptionMode = settings.pagerInterceptionMode)
+                }
+            }
+            entry<Route.License>(swipeDismiss = swipeBackDirection) {
+                ManagerNavEntry(
+                    interceptPredictiveBack = interceptPredictiveBack,
+                    onBack = onBack,
+                    themeConfig = themeConfig,
+                    backgroundRenderState = backgroundRenderState,
+                    useBlur = useBlur,
+                ) {
+                    LicenseScreen()
                 }
             }
             entry<Route.ThemeSettings>(swipeDismiss = swipeBackDirection) {

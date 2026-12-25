@@ -203,6 +203,9 @@ dependencies {
     lintChecks(project(":lint-rules"))
     baselineProfile(project(":baselineprofile"))
 
+    // License / activation token verification (pure JVM, no Android deps).
+    implementation(project(":token-core"))
+
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.android)
