@@ -306,8 +306,9 @@
     <string name="license_exit">Exit</string>
     <string name="license_clipboard_empty">Clipboard is empty</string>
     <string name="license_device_id">Device ID</string>
-    <string name="license_device_id_hint">Send this to the admin if you want a token locked to this device.</string>
-    <string name="license_copied">Copied</string>
+    <string name="license_copy_device_id">Copy device ID</string>
+    <string name="license_device_id_hint">Send this to the admin if you want a token locked to this device. Tap to copy.</string>
+    <string name="license_copied">Device ID copied</string>
     <string name="license_attempts_left">%1$d attempt(s) left</string>
 
     <string name="license_error_malformed">This is not a valid token.</string>

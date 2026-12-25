@@ -6,15 +6,18 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.Badge
 import androidx.compose.material.icons.twotone.CalendarMonth
+import androidx.compose.material.icons.twotone.ContentCopy
 import androidx.compose.material.icons.twotone.Fingerprint
 import androidx.compose.material.icons.twotone.Timer
 import androidx.compose.material.icons.twotone.VpnKey
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -172,6 +175,14 @@ fun LicenseScreen() {
                             descriptionStyle = MaterialTheme.typography.bodyMedium.copy(
                                 fontFamily = FontFamily.Monospace,
                             ),
+                            trailingContent = {
+                                Icon(
+                                    imageVector = Icons.TwoTone.ContentCopy,
+                                    contentDescription = stringResource(R.string.license_copy_device_id),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            },
                             onClick = {
                                 copyToClipboard(context, viewModel.deviceId)
                             },
@@ -246,7 +257,7 @@ private fun ReplaceTokenDialog(onDismiss: () -> Unit, onSubmit: (String) -> Unit
 private fun format(millis: Long): String =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).format(DATE_FORMAT)
 
-private fun copyToClipboard(context: Context, value: String) {
+internal fun copyToClipboard(context: Context, value: String) {
     val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
     manager?.setPrimaryClip(android.content.ClipData.newPlainText("device id", value))
     Toast.makeText(context, R.string.license_copied, Toast.LENGTH_SHORT).show()
