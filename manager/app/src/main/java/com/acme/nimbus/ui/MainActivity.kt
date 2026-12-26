@@ -69,6 +69,12 @@ open class MainActivity : ComponentActivity() {
 
             super.onCreate(savedInstanceState)
 
+            // A fresh start (not a rotation / recreate) always asks for the app lock PIN
+            // again when the lock is switched on.
+            if (savedInstanceState == null) {
+                com.acme.nimbus.data.applock.AppLockStore.unlocked = false
+            }
+
             splashScreen.setKeepOnScreenCondition {
                 when (startupState.value) {
                     StartupState.Loading -> true
@@ -116,9 +122,13 @@ open class MainActivity : ComponentActivity() {
                     // Nothing below this gate is composed until a valid activation token
                     // is stored, and it re-checks once a minute while the app is open.
                     LicenseGate(viewModel = licenseViewModel) {
-                        when (val state = startupState.collectAsStateWithLifecycle().value) {
-                            is StartupState.Failed -> StartupFailureContent(state.message)
-                            else -> NavContainer(settingsViewModel, intentChannel)
+                        // Optional PIN lock (Settings -> App lock). When it is off this
+                        // just renders the content untouched.
+                        AppLockGate {
+                            when (val state = startupState.collectAsStateWithLifecycle().value) {
+                                is StartupState.Failed -> StartupFailureContent(state.message)
+                                else -> NavContainer(settingsViewModel, intentChannel)
+                            }
                         }
                     }
                 }

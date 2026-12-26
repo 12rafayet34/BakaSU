@@ -604,6 +604,11 @@ fun SettingsPage(bottomPadding: Dp) {
                 }
             }
 
+            // App lock (PIN)
+            item {
+                com.acme.nimbus.ui.screen.applock.AppLockSettingsSection()
+            }
+
             // 关于卡片
             item {
                 SegmentedColumn(

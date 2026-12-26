@@ -732,4 +732,20 @@
     <string name="susfs_sus_path_uid_filter_description">Select apps that can see paths hidden by SUSFS. Other ordinary apps cannot see these paths. Only app UIDs 10000–19999 can be selected. Changes take effect immediately and are restored after reboot. Apps sharing a UID are affected together.</string>
     <string name="susfs_uid_filter_search">Search apps</string>
     <string name="susfs_uid_filter_loading">Loading apps…</string>
+
+    <!-- App lock (PIN) -->
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_summary_on">PIN is required every time the app opens</string>
+    <string name="app_lock_summary_off">Off — the app opens without a PIN</string>
+    <string name="app_lock_change_pin">Change PIN</string>
+    <string name="app_lock_change_pin_summary">Set a new 4-8 digit PIN</string>
+    <string name="app_lock_set_pin">Set app lock PIN</string>
+    <string name="app_lock_pin">PIN</string>
+    <string name="app_lock_confirm_pin">Confirm PIN</string>
+    <string name="app_lock_pin_too_short">PIN must be 4-8 digits</string>
+    <string name="app_lock_pin_mismatch">PIN did not match</string>
+    <string name="app_lock_title">App locked</string>
+    <string name="app_lock_enter_pin">Enter your PIN to continue</string>
+    <string name="app_lock_wrong_pin">Wrong PIN, try again</string>
+    <string name="app_lock_save">Save</string>
 </resources>
