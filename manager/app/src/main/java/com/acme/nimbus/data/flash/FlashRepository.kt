@@ -167,8 +167,8 @@ class FlashRepository(
             val parsedUri = uri.toUri()
             val moduleId = moduleFileRepository.extractModuleId(parsedUri.toString())
                 ?: return@runCatching false
-            val oldSystem = SuFile.open("/data/adb/pmods/$moduleId/system")
-            val updatedSystem = SuFile.open("/data/adb/pmods_update/$moduleId/system")
+            val oldSystem = SuFile.open("/data/.dusk/pmods/$moduleId/system")
+            val updatedSystem = SuFile.open("/data/.dusk/pmods_update/$moduleId/system")
             oldSystem.isDirectory || updatedSystem.isDirectory
         }.getOrDefault(false)
     }

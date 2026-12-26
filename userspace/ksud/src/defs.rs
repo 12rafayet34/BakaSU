@@ -11,7 +11,7 @@ mod android {
     pub const WAITSYS_STOP_TIMEOUT: Duration = Duration::from_secs(5);
     pub const BOOTLOG_TIMEOUT: &str = "30s";
 
-    pub const ADB_DIR: &str = "/data/adb/";
+    pub const ADB_DIR: &str = "/data/.dusk/";
     pub const WORKING_DIR: &str = concatcp!(ADB_DIR, "dusk/");
     pub const BINARY_DIR: &str = concatcp!(WORKING_DIR, "bin/");
     pub const LIBRARY_DIR: &str = concatcp!(WORKING_DIR, "lib/");

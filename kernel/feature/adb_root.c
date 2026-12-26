@@ -71,7 +71,7 @@ static long is_exec_adbd_tracepoint(const char __user *filename_user)
 
 static long is_libadbrt_ok()
 {
-    static const char kLibAdbRt[] = "/data/adb/dusk/lib/libadbrt.so";
+    static const char kLibAdbRt[] = "/data/.dusk/dusk/lib/libadbrt.so";
     struct path path;
     long ret = kern_path(kLibAdbRt, 0, &path);
     if (ret < 0) {
@@ -92,8 +92,8 @@ static long is_libadbrt_ok()
 // NOTE: envp is (void ***), void * const char __user * const char __user *
 static long setup_ld_preload(void ***envp_arg)
 {
-    static const char kLdPreload[] = "LD_PRELOAD=/data/adb/dusk/lib/libadbrt.so";
-    static const char kLdLibraryPath[] = "LD_LIBRARY_PATH=/data/adb/dusk/lib";
+    static const char kLdPreload[] = "LD_PRELOAD=/data/.dusk/dusk/lib/libadbrt.so";
+    static const char kLdLibraryPath[] = "LD_LIBRARY_PATH=/data/.dusk/dusk/lib";
     static const size_t kReadEnvBatch = 16;
     static const size_t kPtrSize = sizeof(unsigned long);
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0) || defined(current_user_stack_pointer)

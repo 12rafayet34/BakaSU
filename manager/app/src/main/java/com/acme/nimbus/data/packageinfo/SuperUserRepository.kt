@@ -140,7 +140,7 @@ class SuperUserRepository(
 
     suspend fun backupAllowlist(uri: String): AllowlistOperationResult = withContext(Dispatchers.IO) {
         try {
-            SuFileInputStream.open(SuFile("/data/adb/dusk/.allowlist")).use { input ->
+            SuFileInputStream.open(SuFile("/data/.dusk/dusk/.allowlist")).use { input ->
                 val output = application.contentResolver.openOutputStream(uri.toUri())
                     ?: return@withContext AllowlistOperationResult.Failed()
                 output.use(input::copyTo)

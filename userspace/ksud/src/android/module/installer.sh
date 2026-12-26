@@ -75,7 +75,7 @@ print_title() {
 }
 
 check_sepolicy() {
-    /data/adb/.dusk sepolicy check "$1"
+    /data/.dusk/.dusk sepolicy check "$1"
     return $?
 }
 
@@ -270,7 +270,7 @@ check_managed_features() {
     [ -z "$feature" ] && continue
 
     # Check feature status using ksud
-    local status=$(/data/adb/.dusk feature check "$feature" 2>/dev/null)
+    local status=$(/data/.dusk/.dusk feature check "$feature" 2>/dev/null)
 
     case "$status" in
       "unsupported")
@@ -483,7 +483,7 @@ install_module() {
 [ -z $BOOTMODE ] && ps -A 2>/dev/null | grep zygote | grep -qv grep && BOOTMODE=true
 [ -z $BOOTMODE ] && BOOTMODE=false
 
-NVBASE=/data/adb
+NVBASE=/data/.dusk
 TMPDIR=/dev/tmp
 POSTFSDATAD=$NVBASE/post-fs-data.d
 SERVICED=$NVBASE/service.d

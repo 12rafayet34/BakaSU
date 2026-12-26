@@ -70,23 +70,59 @@ fn migrate_dir(legacy: &str, private: &str) {
     }
 }
 
-/// Detectors scan for the stock KernelSU/Magisk names, so those names must not
-/// exist on disk. Migrate any real legacy directory into the private one, then
-/// delete every legacy name (real dir or leftover symlink). Modules use the
-/// private paths (/data/adb/pmods, /data/adb/.dusk) directly.
+/// Everything this manager writes now lives under the private base
+/// (`defs::ADB_DIR` = `/data/.dusk/`), so `/data/adb` is left exactly as stock
+/// Android has it — no `modules`, no `ksu`, no `ksud`.
+///
+/// Older installs (stock KernelSU and our own previous private build) kept
+/// their data in `/data/adb`. Move whatever is still useful into the private
+/// base, then delete our names from `/data/adb` so nothing is left behind.
 fn remove_legacy_paths() {
-    for (legacy, private) in [
-        ("/data/adb/modules", "/data/adb/pmods"),
-        ("/data/adb/modules_update", "/data/adb/pmods_update"),
-        ("/data/adb/ksu", "/data/adb/dusk"),
-        ("/data/adb/ksud", "/data/adb/.dusk"),
+    let private_base = defs::ADB_DIR; // "/data/.dusk/"
+    let legacy_base = "/data/adb/";
+
+    // (old name under /data/adb, new name under the private base)
+    // Our own previous private build wins over the stock KernelSU names.
+    let pairs: [(&str, &str); 10] = [
+        ("dusk", "dusk"),
+        ("pmods", "pmods"),
+        ("pmods_update", "pmods_update"),
+        ("metamodule", "metamodule"),
+        ("post-fs-data.d", "post-fs-data.d"),
+        ("service.d", "service.d"),
+        ("initrc.d", "initrc.d"),
+        ("ksu", "dusk"),
+        ("modules", "pmods"),
+        ("modules_update", "pmods_update"),
+    ];
+
+    for (old, new) in pairs {
+        migrate_dir(
+            &format!("{legacy_base}{old}"),
+            &format!("{private_base}{new}"),
+        );
+    }
+
+    // The daemon itself is already re-installed into the private base by
+    // `utils::install()`, so the old copies are only deleted, never migrated.
+    for name in [
+        "modules",
+        "modules_update",
+        "ksu",
+        "ksud",
+        "dusk",
+        ".dusk",
+        "pmods",
+        "pmods_update",
+        "metamodule",
+        "initrc.d",
     ] {
-        migrate_dir(legacy, private);
-        if let Ok(meta) = std::fs::symlink_metadata(legacy) {
+        let legacy = format!("{legacy_base}{name}");
+        if let Ok(meta) = std::fs::symlink_metadata(&legacy) {
             if meta.file_type().is_symlink() || meta.is_file() {
-                let _ = std::fs::remove_file(legacy);
+                let _ = std::fs::remove_file(&legacy);
             } else if meta.is_dir() {
-                let _ = std::fs::remove_dir_all(legacy);
+                let _ = std::fs::remove_dir_all(&legacy);
             }
         }
     }
@@ -140,8 +176,8 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
 
     crate::android::hot_install::clean_trash();
 
-    // Stock path names (/data/adb/modules, /data/adb/ksu, /data/adb/ksud) are
-    // scanned by root detectors, so migrate any legacy data and delete them.
+    // Old (stock) names under /data/adb are migrated into the private base and
+    // then removed, so /data/adb stays clean like stock Android.
     remove_legacy_paths();
 
     // 5. Handle module updates

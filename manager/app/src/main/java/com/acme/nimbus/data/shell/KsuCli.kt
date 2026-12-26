@@ -313,7 +313,7 @@ class KsuCliRepository(context: Context) {
             }
         }.getOrNull()
         if (id == null || !MODULE_ID_REGEX.matches(id)) return true
-        val dir = shellQuote("/data/adb/pmods/$id")
+        val dir = shellQuote("/data/.dusk/pmods/$id")
         return runCatching {
             !ShellUtils.fastCmdResult(getRootShell(), "[ -d $dir ] && [ ! -e $dir/update ]")
         }.getOrDefault(true)
@@ -667,7 +667,7 @@ class KsuCliRepository(context: Context) {
 
     fun getMetaModuleImplement(): String {
         try {
-            val metaModuleProp = SuFile.open("/data/adb/metamodule/module.prop")
+            val metaModuleProp = SuFile.open("/data/.dusk/metamodule/module.prop")
             if (!metaModuleProp.isFile) {
                 Log.i(TAG, "Meta module implement: None")
                 return "None"
@@ -692,7 +692,7 @@ class KsuCliRepository(context: Context) {
         )
 
         for (moduleId in zygiskModuleIds) {
-            val modulePath = "/data/adb/pmods/$moduleId"
+            val modulePath = "/data/.dusk/pmods/$moduleId"
             val name = try {
                 if (SuFile.open("$modulePath/disable").isFile || SuFile.open("$modulePath/remove").isFile) continue
                 val propFile = SuFile.open("$modulePath/module.prop")

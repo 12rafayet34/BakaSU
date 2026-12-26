@@ -16,7 +16,7 @@ internal fun readWebUiModuleInfo(
         return null
     }
 
-    val directory = "/data/adb/pmods/$moduleId"
+    val directory = "/data/.dusk/pmods/$moduleId"
     val propertiesFile = resolveFile("$directory/module.prop")
     if (!propertiesFile.isFile) return null
 

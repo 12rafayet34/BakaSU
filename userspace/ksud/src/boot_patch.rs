@@ -152,7 +152,7 @@ mod android {
             return Ok((target_file, target));
         }
 
-        // We have no permission to access /data/adb
+        // We have no permission to access /data/.dusk
         // Save it to /data/user_de/$USER/$PKG/boot_backup
         let user_id = getuid().as_raw() / 100_000;
 
@@ -169,7 +169,7 @@ mod android {
         {
             return Ok((file, backup_file));
         }
-        bail!("Both /data/adb/dusk and {backup_dir} are not accessible!")
+        bail!("Both /data/.dusk/dusk and {backup_dir} are not accessible!")
     }
 
     pub(super) fn do_backup(cpio: &mut Cpio, image: &Path) -> Result<()> {
@@ -318,12 +318,13 @@ mod android {
         let post_fs_data = Path::new(ADB_DIR).join("post-fs-data.d");
         utils::ensure_dir_exists(&post_fs_data)?;
         let post_ota_sh = post_fs_data.join("post_ota.sh");
+        let post_ota_sh_str = post_ota_sh.to_string_lossy().into_owned();
 
         let sh_content = format!(
             r"
 {BOOTCTL_PATH} mark-boot-successful
 rm -f {BOOTCTL_PATH}
-rm -f /data/adb/post-fs-data.d/post_ota.sh
+rm -f {post_ota_sh_str}
 "
         );
 

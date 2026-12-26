@@ -95,7 +95,7 @@ internal suspend fun prepareWebView(
         }
         withContext(Dispatchers.Main) {
             webUIState.moduleName = moduleInfo.name
-            webUIState.modDir = "/data/adb/pmods/$moduleId"
+            webUIState.modDir = "/data/.dusk/pmods/$moduleId"
 
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                 @Suppress("DEPRECATION")

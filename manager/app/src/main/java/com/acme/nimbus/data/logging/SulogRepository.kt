@@ -126,7 +126,7 @@ class SulogRepository(
     }
 
     private companion object {
-        const val SULOG_DIR = "/data/adb/dusk/log"
+        const val SULOG_DIR = "/data/.dusk/dusk/log"
         const val LINE_LIMIT = 1000
         val FILE_NAME_REGEX = Regex("""sulog-(\d{4}-\d{2}-\d{2})(?:-(\d+))?\.log""")
     }

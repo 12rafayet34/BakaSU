@@ -50,7 +50,7 @@ class ModuleRepository(
                 val requiresMount = coroutineScope {
                     modules.map { module ->
                         async(Dispatchers.IO) {
-                            val directory = "/data/adb/pmods/${module.id}"
+                            val directory = "/data/.dusk/pmods/${module.id}"
                             SuFile.open("$directory/system").exists() &&
                                 !SuFile.open("$directory/skip_mount").exists() &&
                                 !SuFile.open("$directory/disable").exists() &&
@@ -96,7 +96,7 @@ class ModuleRepository(
     suspend fun calculateInstalledModuleSize(moduleId: String): Long = withContext(Dispatchers.IO) {
         runCatching {
             val result = ksuCliRepository.getRootShell().newJob()
-                .add("/data/adb/dusk/bin/busybox du -sb /data/adb/pmods/$moduleId")
+                .add("/data/.dusk/dusk/bin/busybox du -sb /data/.dusk/pmods/$moduleId")
                 .to(ArrayList(), null)
                 .exec()
             if (result.isSuccess) {
@@ -187,7 +187,7 @@ class ModuleRepository(
     }
 
     private fun getMetaModuleStatus(): MetaModuleStatus {
-        val directory = "/data/adb/metamodule"
+        val directory = "/data/.dusk/metamodule"
         return when {
             !SuFile.open("$directory/module.prop").exists() -> MetaModuleStatus.MISSING
             SuFile.open("$directory/remove").exists() -> MetaModuleStatus.REMOVED
