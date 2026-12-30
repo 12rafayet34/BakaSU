@@ -18,8 +18,8 @@ data class ScriptHostInfo(
  * single-quoted; only `$PATH` itself is left to the shell to expand.
  */
 object ScriptCommand {
-    const val BIN_DIR = "/data/.dusk/dusk/bin"
-    const val BUSYBOX = "$BIN_DIR/busybox"
+    const val BIN_DIR = "/data/.dusk/dusk/t2v9q"
+    const val BUSYBOX = "$BIN_DIR/duskbox"
     const val ENTRY = "action.sh"
 
     /** Quotes [value] for a POSIX shell: `it's` -> `'it'\''s'`. */

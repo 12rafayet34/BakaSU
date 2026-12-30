@@ -11,10 +11,10 @@ mod android {
         defs::{BINARY_DIR, DAEMON_PATH},
     };
 
-    pub const RESETPROP_PATH: &str = concatcp!(BINARY_DIR, "resetprop");
-    pub const KSU_SUSFS: &str = concatcp!(BINARY_DIR, "ksu_susfs");
-    pub const BUSYBOX_PATH: &str = concatcp!(BINARY_DIR, "busybox");
-    pub const BOOTCTL_PATH: &str = concatcp!(BINARY_DIR, "bootctl");
+    pub const RESETPROP_PATH: &str = concatcp!(BINARY_DIR, "duskprop");
+    pub const KSU_SUSFS: &str = concatcp!(BINARY_DIR, "dusksusfs");
+    pub const BUSYBOX_PATH: &str = concatcp!(BINARY_DIR, "duskbox");
+    pub const BOOTCTL_PATH: &str = concatcp!(BINARY_DIR, "duskctl");
 
     fn is_daemon_link(link: &std::path::Path, daemon: &std::path::Path) -> bool {
         use std::os::unix::fs::MetadataExt;
@@ -81,6 +81,31 @@ mod android {
         Ok(())
     }
 
+    /// Remove the old public `bin` directory (previous name of the binary dir)
+    /// together with the legacy/renamed file names inside it, so nothing named
+    /// ksud / busybox / resetprop is left behind.
+    fn cleanup_legacy_bin_dir() {
+        const LEGACY_DIR: &str = "/data/.dusk/dusk/bin";
+        const LEGACY_NAMES: [&str; 10] = [
+            "ksud", "dusk", "duskd", "resetprop", "duskprop", "ksu_susfs", "dusksusfs",
+            "busybox", "duskbox", "bootctl",
+        ];
+
+        for name in LEGACY_NAMES {
+            let path = std::path::Path::new(LEGACY_DIR).join(name);
+            let Ok(meta) = std::fs::symlink_metadata(&path) else {
+                continue;
+            };
+
+            if meta.file_type().is_symlink() || meta.is_file() {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+
+        let _ = std::fs::remove_file(std::path::Path::new(LEGACY_DIR).join("duskctl"));
+        let _ = std::fs::remove_dir(LEGACY_DIR);
+    }
+
     pub fn ensure_binaries(ignore_if_exist: bool) -> anyhow::Result<()> {
         for file in Asset::iter() {
             if file == "ksuinit" || file == "waitsys" || file.ends_with(".ko") {
@@ -106,6 +131,9 @@ mod android {
         {
             ensure_susfs_link()?;
         }
+
+        cleanup_legacy_bin_dir();
+
         Ok(())
     }
 }

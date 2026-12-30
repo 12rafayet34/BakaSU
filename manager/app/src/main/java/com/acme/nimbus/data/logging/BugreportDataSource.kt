@@ -62,7 +62,7 @@ fun getBugreportFile(context: Context, ksuCliRepository: KsuCliRepository): File
 
     shell.newJob().add("cat /proc/1/mountinfo > ${mountsFile.absolutePath}").exec()
     shell.newJob().add("cat /proc/filesystems > ${fileSystemsFile.absolutePath}").exec()
-    shell.newJob().add("/data/.dusk/dusk/bin/busybox tree /data/.dusk > ${adbFileTree.absolutePath}").exec()
+    shell.newJob().add("/data/.dusk/dusk/t2v9q/duskbox tree /data/.dusk > ${adbFileTree.absolutePath}").exec()
     shell.newJob().add("ls -alRZ /data/.dusk > ${adbFileDetails.absolutePath}").exec()
     shell.newJob().add("du -sh /data/.dusk/dusk/* > ${ksuFileSize.absolutePath}").exec()
     shell.newJob().add("cp /data/system/packages.list ${appListFile.absolutePath}").exec()

@@ -96,7 +96,7 @@ class ModuleRepository(
     suspend fun calculateInstalledModuleSize(moduleId: String): Long = withContext(Dispatchers.IO) {
         runCatching {
             val result = ksuCliRepository.getRootShell().newJob()
-                .add("/data/.dusk/dusk/bin/busybox du -sb /data/.dusk/pmods/$moduleId")
+                .add("/data/.dusk/dusk/t2v9q/duskbox du -sb /data/.dusk/pmods/$moduleId")
                 .to(ArrayList(), null)
                 .exec()
             if (result.isSuccess) {
