@@ -225,9 +225,16 @@ pub fn has_magisk() -> bool {
 fn link_ksud_to_bin() -> Result<()> {
     let ksu_bin = PathBuf::from(defs::DAEMON_PATH);
     let ksu_bin_link = PathBuf::from(defs::DAEMON_LINK_PATH);
-    if ksu_bin.exists() && !ksu_bin_link.exists() {
-        std::os::unix::fs::symlink(&ksu_bin, &ksu_bin_link)?;
+    if !ksu_bin.exists() {
+        return Ok(());
     }
+    // A stale symlink (for example one left by an older build that pointed at an
+    // old daemon path) makes symlink() fail with EEXIST, which used to abort the
+    // whole install. Remove whatever is at the link path first.
+    if ksu_bin_link.symlink_metadata().is_ok() {
+        let _ = std::fs::remove_file(&ksu_bin_link);
+    }
+    std::os::unix::fs::symlink(&ksu_bin, &ksu_bin_link)?;
     Ok(())
 }
 
