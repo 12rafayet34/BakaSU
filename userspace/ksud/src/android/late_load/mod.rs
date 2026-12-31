@@ -237,11 +237,20 @@ pub fn run(package_name: &String, kmi: Option<String>, allow_shell: bool) -> Res
 
     // 15. Restart Manager so it gets a fresh ksu fd from the newly loaded kernel module
     info!("Restarting KernelSU Manager {package_name}...");
-    let _ = Command::new("am")
+    // `am` is a /system/bin shell script. The late-load process is started from the
+    // exploit's bootstrap, so it may have no PATH at all - use the absolute path and
+    // give the script a usable PATH, otherwise the manager app never reopens.
+    const AM: &str = "/system/bin/am";
+    const AM_PATH: &str =
+        "/system/bin:/system/xbin:/product/bin:/apex/com.android.runtime/bin:/vendor/bin";
+    let activity = format!("{package_name}/.ui.MainActivity");
+    let _ = Command::new(AM)
+        .env("PATH", AM_PATH)
         .args(["force-stop", package_name])
         .status();
-    let _ = Command::new("am")
-        .args(["start", "-n", &format!("{package_name}/.ui.MainActivity")])
+    let _ = Command::new(AM)
+        .env("PATH", AM_PATH)
+        .args(["start", "-n", &activity])
         .status();
 
     Ok(())
