@@ -246,7 +246,7 @@ fn build_mkbootfs(out_directory: &Path) {
 
     let source = manifest_directory.join("src/mkbootfs.cpp");
     let asset_directory = manifest_directory.join(asset_subdirectory);
-    let output = asset_directory.join("mkbootfs");
+    let output = asset_directory.join("duskfs");
     println!("cargo:rerun-if-changed={}", source.display());
     println!("cargo:rerun-if-changed={}", output.display());
     println!("cargo:rerun-if-env-changed=ANDROID_NDK_HOME");

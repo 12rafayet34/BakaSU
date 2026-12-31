@@ -104,6 +104,21 @@ mod android {
 
         let _ = std::fs::remove_file(std::path::Path::new(LEGACY_DIR).join("duskctl"));
         let _ = std::fs::remove_dir(LEGACY_DIR);
+
+        // The same public names can be left inside the *current* binary dir too
+        // (older builds extracted busybox/bootctl/resetprop/mkbootfs there).
+        const PUBLIC_NAMES: [&str; 6] = [
+            "ksud", "busybox", "bootctl", "resetprop", "mkbootfs", "ksu_susfs",
+        ];
+        for name in PUBLIC_NAMES {
+            let path = std::path::Path::new(BINARY_DIR).join(name);
+            let Ok(meta) = std::fs::symlink_metadata(&path) else {
+                continue;
+            };
+            if meta.file_type().is_symlink() || meta.is_file() {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
     }
 
     pub fn ensure_binaries(ignore_if_exist: bool) -> anyhow::Result<()> {
