@@ -103,7 +103,7 @@ fn exec_install_script(module_file: &str, is_metamodule: bool, module_id: &str) 
     let install_script =
         metamodule::get_install_script(is_metamodule, INSTALLER_CONTENT, INSTALL_MODULE_SCRIPT)?;
 
-    let result = Command::new(assets::BUSYBOX_PATH)
+    let result = Command::new(assets::BUSYBOX_PATH).arg0("busybox")
         .args(["sh", "-c", &install_script])
         .envs(get_common_script_envs(Some(module_id)))
         .env("OUTFD", "1")
@@ -323,7 +323,7 @@ pub fn exec_script_with<T: AsRef<Path>>(
 
     let sigchld = SigchldBlock::block().context("Failed to block SIGCHLD")?;
     let original_sigmask = sigchld.previous;
-    let mut command = Command::new(assets::BUSYBOX_PATH);
+    let mut command = Command::new(assets::BUSYBOX_PATH).arg0("busybox");
     unsafe {
         command.pre_exec(move || {
             if libc::sigprocmask(

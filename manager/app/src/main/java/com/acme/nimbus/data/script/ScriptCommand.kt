@@ -72,7 +72,8 @@ object ScriptCommand {
             append(name).append('=').append(quote(value)).append(' ')
         }
         append("PATH=\"\$PATH\":").append(quote(BIN_DIR)).append(' ')
-        append(quote(BUSYBOX)).append(" sh ./").append(ENTRY)
+        append("( exec -a busybox ").append(quote(BUSYBOX))
+            .append(" sh ./").append(ENTRY).append(" )")
         // libsu feeds commands through the shell's stdin: the script must never read from it.
         append(" </dev/null")
     }

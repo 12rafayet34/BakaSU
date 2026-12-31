@@ -236,7 +236,7 @@ pub fn exec_metauninstall_script(module_id: &str) -> Result<()> {
 
     info!("Executing metamodule metauninstall.sh for module: {module_id}");
 
-    let mut command = Command::new(assets::BUSYBOX_PATH);
+    let mut command = Command::new(assets::BUSYBOX_PATH).arg0("busybox");
     command
         .args(["sh", metauninstall_path.to_str().unwrap()])
         .current_dir(metauninstall_path.parent().unwrap())
@@ -274,7 +274,7 @@ pub fn exec_mount_script(module_dir: &str) -> Result<()> {
 
     info!("Executing mount script for metamodule");
 
-    let mut command = Command::new(assets::BUSYBOX_PATH);
+    let mut command = Command::new(assets::BUSYBOX_PATH).arg0("busybox");
     command
         .args(["sh", mount_script.to_str().unwrap()])
         .envs(crate::android::module::get_common_script_envs(

@@ -205,7 +205,7 @@ pub fn clean_trash() {
         warn!("Failed to move {}: {e}", trash.display());
         return;
     }
-    let spawned = Command::new(assets::BUSYBOX_PATH)
+    let spawned = Command::new(assets::BUSYBOX_PATH).arg0("busybox")
         .args(["rm", "-rf"])
         .arg(&old)
         .stdin(Stdio::null())
