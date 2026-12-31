@@ -323,7 +323,8 @@ pub fn exec_script_with<T: AsRef<Path>>(
 
     let sigchld = SigchldBlock::block().context("Failed to block SIGCHLD")?;
     let original_sigmask = sigchld.previous;
-    let mut command = Command::new(assets::BUSYBOX_PATH).arg0("busybox");
+    let mut command = Command::new(assets::BUSYBOX_PATH);
+    command.arg0("busybox");
     unsafe {
         command.pre_exec(move || {
             if libc::sigprocmask(
